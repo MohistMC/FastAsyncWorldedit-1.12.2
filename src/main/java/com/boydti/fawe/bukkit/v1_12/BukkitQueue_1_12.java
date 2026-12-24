@@ -817,8 +817,8 @@ public class BukkitQueue_1_12 extends BukkitQueue_0<net.minecraft.server.v1_12_R
                     DataPaletteBlock blocks = section.getBlocks();
                     byte[] ids = new byte[4096];
                     NibbleArray data = new NibbleArray();
-                    blocks.exportData(ids, data);
-                    previous.set(layer, ids, data.asBytes());
+                    NibbleArray add = blocks.exportData(ids, data);
+                    previous.set(layer, ids, data.asBytes(), add != null ? add.asBytes() : null);
                     short solid = (short) fieldNonEmptyBlockCount.getInt(section);
                     previous.count[layer] = solid;
                     previous.air[layer] = (short) (4096 - solid);

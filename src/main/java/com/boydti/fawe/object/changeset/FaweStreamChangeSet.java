@@ -117,8 +117,8 @@ public abstract class FaweStreamChangeSet extends FaweChangeSet {
 
                 @Override
                 public void readCombined(FaweInputStream is, MutableFullBlockChange change, boolean dir) throws IOException {
-                    change.from = ((byte) is.read() & 0xFF) + ((byte) is.read() << 8);
-                    change.to = ((byte) is.read() & 0xFF) + ((byte) is.read() << 8);
+                    change.from = (is.read() & 0xFF) + ((is.read() & 0xFF) << 8);
+                    change.to = (is.read() & 0xFF) + ((is.read() & 0xFF) << 8);
                 }
             };
         } else {
@@ -139,7 +139,7 @@ public abstract class FaweStreamChangeSet extends FaweChangeSet {
 
                 @Override
                 public void readCombined(FaweInputStream is, MutableFullBlockChange change, boolean dir) throws IOException {
-                    change.from = ((byte) is.read() & 0xFF) + ((byte) is.read() << 8);
+                    change.from = (is.read() & 0xFF) + ((is.read() & 0xFF) << 8);
                     change.to = 0;
                 }
             };

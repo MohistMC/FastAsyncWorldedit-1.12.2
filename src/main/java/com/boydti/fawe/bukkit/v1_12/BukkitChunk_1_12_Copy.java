@@ -8,16 +8,23 @@ import net.minecraft.server.v1_12_R1.NibbleArray;
 public class BukkitChunk_1_12_Copy extends BukkitChunk_1_12 {
     public final byte[][] idsBytes;
     public final byte[][] datasBytes;
+    public final byte[][] addBytes;
 
     public BukkitChunk_1_12_Copy(FaweQueue parent, int x, int z) {
         super(parent, x, z);
         idsBytes = new byte[16][];
         datasBytes = new byte[16][];
+        addBytes = new byte[16][];
     }
 
     public void set(int i, byte[] ids, byte[] data) {
+        set(i, ids, data, null);
+    }
+
+    public void set(int i, byte[] ids, byte[] data, byte[] add) {
         this.idsBytes[i] = ids;
         this.datasBytes[i] = data;
+        this.addBytes[i] = add;
     }
 
     public boolean storeSection(ChunkSection section, int layer) throws IllegalAccessException {
@@ -27,8 +34,8 @@ public class BukkitChunk_1_12_Copy extends BukkitChunk_1_12 {
         DataPaletteBlock blocks = section.getBlocks();
         byte[] ids = new byte[4096];
         NibbleArray data = new NibbleArray();
-        blocks.exportData(ids, data);
-        set(layer, ids, data.asBytes());
+        NibbleArray add = blocks.exportData(ids, data);
+        set(layer, ids, data.asBytes(), add != null ? add.asBytes() : null);
         short solid = (short) getParent().fieldNonEmptyBlockCount.getInt(section);
         count[layer] = solid;
         air[layer] = (short) (4096 - solid);
@@ -54,16 +61,27 @@ public class BukkitChunk_1_12_Copy extends BukkitChunk_1_12 {
             return null;
         }
         byte[] datasBytesArray = datasBytes[i];
+        byte[] addBytesArray = addBytes[i];
 
         idsBytes[i] = null;
         datasBytes[i] = null;
+        addBytes[i] = null;
 
         this.ids[i] = combined = new char[4096];
-        for (int j = 0, k = 0; j < 2048; j++, k += 2) {
-            combined[k] = (char) (((idsBytesArray[k] & 0xFF) << 4) + (datasBytesArray[j] & 15));
-        }
-        for (int j = 0, k = 1; j < 2048; j++, k += 2) {
-            combined[k] = (char) (((idsBytesArray[k] & 0xFF) << 4) + ((datasBytesArray[j] >> 4) & 15));
+        if (addBytesArray != null) {
+            for (int j = 0, k = 0; j < 2048; j++, k += 2) {
+                combined[k] = (char) (((addBytesArray[j] & 15) << 12) + ((idsBytesArray[k] & 0xFF) << 4) + (datasBytesArray[j] & 15));
+            }
+            for (int j = 0, k = 1; j < 2048; j++, k += 2) {
+                combined[k] = (char) ((((addBytesArray[j] >> 4) & 15) << 12) + ((idsBytesArray[k] & 0xFF) << 4) + ((datasBytesArray[j] >> 4) & 15));
+            }
+        } else {
+            for (int j = 0, k = 0; j < 2048; j++, k += 2) {
+                combined[k] = (char) (((idsBytesArray[k] & 0xFF) << 4) + (datasBytesArray[j] & 15));
+            }
+            for (int j = 0, k = 1; j < 2048; j++, k += 2) {
+                combined[k] = (char) (((idsBytesArray[k] & 0xFF) << 4) + ((datasBytesArray[j] >> 4) & 15));
+            }
         }
         return combined;
     }
